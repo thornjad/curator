@@ -1,0 +1,17 @@
+{:batch-size 10
+ :confidence-threshold 4.0
+ :random-sampling-percentage 0.1
+ 
+ :openai-api-key ""
+ :gpt5-nano-model "gpt-5-nano"
+ :preferred-sources ["github.com" "stackoverflow.com"]
+ :summarization-method "gpt-5-nano"
+ :blacklisted-sources ["spam-site.com"]
+ :keyword-weights {"clojure" 2.0 "lisp" 1.5 "python" 1.2}
+ :topic-preferences ["programming" "ai" "databases"]
+ :content-stripping {:remove-ads true
+                     :remove-navigation true
+                     :preserve-main-content true}
+ :cursor-print-mode {:enabled false
+                     :command "cursor --print-mode"
+                     :prompt-template "Summarize this article for RSS curation: {content}"}}
