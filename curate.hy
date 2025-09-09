@@ -38,7 +38,7 @@
                  :choices ["gpt-5-nano" "cursor-print-mode"]
                  :help "Override summarization method")
 
-  (.add-argument parser "--use-cursor-credits"
+  (.add-argument parser "--cursor"
                  :action "store-true"
                  :help "Use Cursor print mode for summarization")
 
@@ -52,7 +52,7 @@
     (when args.summarization-method
       (setv (get curator.config "summarization-method") args.summarization-method))
 
-    (when args.use-cursor-credits
+    (when args.cursor
       (setv (get curator.config "summarization-method") "cursor-print-mode"))
 
 

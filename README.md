@@ -25,7 +25,7 @@ python curate.hy
 python curate.hy --limit 20 --log-level DEBUG
 
 # Use Cursor print mode instead of OpenAI
-python curate.hy --use-cursor-credits
+python curate.hy --cursor
 ```
 
 ## Options
@@ -33,7 +33,7 @@ python curate.hy --use-cursor-credits
 - `--limit N`: Process N articles (default: 10)
 - `--config FILE`: Use different config file
 - `--log-level LEVEL`: Set logging level
-- `--use-cursor-credits`: Use Cursor instead of OpenAI
+- `--cursor`: Use Cursor instead of OpenAI
 
 ## Files
 
