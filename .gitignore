@@ -308,3 +308,6 @@ go.work
 .Trashes
 ehthumbs.db
 Thumbs.db
+__pycache__/
+*.pyo
+*.pyc
