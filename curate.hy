@@ -7,7 +7,7 @@
 (import os)
 (import argparse)
 
-;; Import Python modules
+
 (import [curate.curator [Curator]])
 (import [curate.logger [setup-logging]])
 
@@ -15,7 +15,7 @@
   "Main entry point for the curator system"
   (print "Curator: Intelligent RSS Curation System")
 
-  ;; Parse command line arguments
+
   (setv parser (argparse.ArgumentParser
                 :description "Intelligent RSS Curation System"
                 :prog "curate"))
@@ -44,18 +44,18 @@
 
   (setv args (parser.parse-args))
 
-  ;; Initialize curator
+
   (try
     (setv curator (Curator :config-file args.config))
 
-    ;; Override summarization method if specified
+
     (when args.summarization-method
       (setv (get curator.config "summarization-method") args.summarization-method))
 
     (when args.use-cursor-credits
       (setv (get curator.config "summarization-method") "cursor-print-mode"))
 
-    ;; Run full workflow
+
     (curator.run-full-workflow :limit args.limit)
 
     (except [Exception [e]]
