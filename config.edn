@@ -1,7 +1,7 @@
 {:batch-size 10
  :confidence-threshold 4.0
  :random-sampling-percentage 0.1
- 
+
  :openai-api-key ""
  :gpt5-nano-model "gpt-5-nano"
  :preferred-sources ["github.com" "stackoverflow.com"]
