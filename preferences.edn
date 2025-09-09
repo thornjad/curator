@@ -1,0 +1,13 @@
+{
+  "ratings": {
+    "https://example.com/article1": {
+      "rating": 8,
+      "feedback": "Great article",
+      "timestamp": "2025-09-09T16:27:00.676962"
+    }
+  },
+  "keyword_weights": {
+    "python": 2.0,
+    "machine-learning": 1.5
+  }
+}

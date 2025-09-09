@@ -1,0 +1,14 @@
+{
+  "https://example.com/article1": {
+    "title": "Test Article 1",
+    "url": "https://example.com/article1",
+    "content": "This is test content",
+    "timestamp": 1757453220.676781
+  },
+  "https://example.com/article2": {
+    "title": "Test Article 2",
+    "url": "https://example.com/article2",
+    "content": "This is more test content",
+    "timestamp": 1757453220.676789
+  }
+}
