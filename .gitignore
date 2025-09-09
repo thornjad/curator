@@ -311,3 +311,7 @@ Thumbs.db
 __pycache__/
 *.pyo
 *.pyc
+# User-specific data files
+articles.edn
+preferences.edn
+embeddings.edn

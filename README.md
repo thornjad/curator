@@ -10,7 +10,7 @@ pip install -r requirements.txt
 
 ## Configure
 
-Edit `config.edn`:
+Copy `config.edn.example` to `config.edn` and edit:
 - Add your OpenAI API key
 - Set preferred sources and keywords
 - Choose summarization method
