@@ -87,23 +87,23 @@ class Curator:
         try:
             url = story.get("url")
             title = story.get("title", "Unknown")
-            
+
             # Skip stories without URLs (like Ask HN, Show HN posts)
             if not url:
                 self.logger.debug(f"Skipping story without URL: {title}")
                 return None
-                
+
             self.logger.debug("Fetching content")
             content = self.content_fetcher.fetch_content(url)
             if content:
                 parsed_content = self.html_parser.extract_main_content(content, url)
                 metadata = self.html_parser.get_article_metadata(content, url)
-                
+
                 # Extract source domain from URL
                 from urllib.parse import urlparse
                 parsed_url = urlparse(url)
                 source_domain = parsed_url.netloc
-                
+
                 return {
                     "title": title,
                     "url": url,
@@ -127,6 +127,12 @@ class Curator:
             scored_articles = []
             for article in articles:
                 self.progress_tracker.update_operation("score_and_filter", len(scored_articles) + 1, len(articles), "Scoring article...")
+
+                # Skip invalid articles
+                if not article or not isinstance(article, dict):
+                    self.logger.warning(f"Skipping invalid article: {type(article)}")
+                    continue
+
                 score = self.preference_learner.calculate_preference_score(article)
                 threshold = self.config.get("confidence_threshold", 4.0)
                 if score >= threshold:
@@ -158,7 +164,9 @@ class Curator:
             articles = self.fetch_articles(limit)
             scored_articles = self.score_and_filter(articles)
             ratings = self.run_rating_session(scored_articles)
-            self.storage.save_articles(articles)
+            # Convert articles list to dictionary keyed by URL for storage
+            articles_dict = {article["url"]: article for article in articles if article and "url" in article}
+            self.storage.save_articles(articles_dict)
             self.storage.save_preferences(self.preference_learner.preferences)
             self.storage.save_embeddings(self.embedding_generator.embeddings)
             self.progress_tracker.complete_operation("full_workflow")

@@ -192,10 +192,24 @@ class EDNStorage:
     def _edn_to_dict(self, edn_content: str) -> dict:
         # Use proper EDN parser
         try:
-            return edn_format.loads(edn_content)
+            edn_data = edn_format.loads(edn_content)
+            # Convert immutable EDN structures to regular Python objects
+            return self._convert_edn_to_python(edn_data)
         except Exception:
             # If EDN parsing fails, return empty dict
             return {}
+
+    def _convert_edn_to_python(self, obj):
+        """Convert EDN immutable structures to regular Python objects"""
+        # Check for EDN immutable dict/map
+        if hasattr(obj, 'items') and hasattr(obj, 'keys') and not isinstance(obj, dict):
+            return {self._convert_edn_to_python(k): self._convert_edn_to_python(v)
+                    for k, v in obj.items()}
+        # Check for EDN immutable list/vector
+        elif hasattr(obj, '__iter__') and not isinstance(obj, (str, bytes, dict)) and not hasattr(obj, 'items'):
+            return [self._convert_edn_to_python(item) for item in obj]
+        else:
+            return obj
 
 
 def main():

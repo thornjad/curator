@@ -238,6 +238,16 @@ Provide structured analysis focusing on what the user liked/disliked."""
         try:
             preferences = self.storage.load_preferences()
 
+            # Ensure preferences is a dict
+            if not isinstance(preferences, dict):
+                print(f"Error scoring article: preferences is {type(preferences)}, expected dict")
+                return 5.0
+
+            # Ensure article_data is a dict
+            if not isinstance(article_data, dict):
+                print(f"Error scoring article: article_data is {type(article_data)}, expected dict")
+                return 5.0
+
             # Base score
             score = 5.0
 
@@ -249,7 +259,7 @@ Provide structured analysis focusing on what the user liked/disliked."""
             keyword_score = self._calculate_keyword_score(article_data, preferences)
             score += keyword_score * 0.4
 
-            # Topic score (20% weight)  
+            # Topic score (20% weight)
             topic_score = self._calculate_topic_score(article_data, preferences)
             score += topic_score * 0.2
 
@@ -392,21 +402,21 @@ Provide structured analysis focusing on what the user liked/disliked."""
     def _extract_keywords_from_text(self, text: str) -> list:
         # Simple keyword extraction using regex
         keywords = []
-        
+
         # Remove common stop words and extract meaningful terms
         stop_words = {"the", "a", "an", "and", "or", "but", "in", "on", "at", "to", "for", "of", "with", "by"}
-        
+
         # Extract words that are 3+ characters
         words = re.findall(r'\b[a-zA-Z]{3,}\b', text.lower())
-        
+
         word_counts = collections.Counter(words)
-        
+
         # Return most common non-stop words
         return [word for word, count in word_counts.most_common(10) if word not in stop_words]
 
     def _extract_topics_from_text(self, text: str) -> list:
         topics = []
-        
+
         # Define technology-related topic keywords
         tech_topics = {
             "python", "javascript", "java", "rust", "go", "typescript", "scala",
@@ -429,7 +439,7 @@ Provide structured analysis focusing on what the user liked/disliked."""
     def get_preference_summary(self) -> dict:
         try:
             preferences = self.storage.load_preferences()
-            
+
             summary = {
                 "total_ratings": 0,
                 "average_rating": 0.0,
@@ -449,8 +459,8 @@ Provide structured analysis focusing on what the user liked/disliked."""
             source_prefs = preferences.get("source_preferences", {})
             if source_prefs:
                 top_sources = sorted(
-                    source_prefs.items(), 
-                    key=lambda x: x[1].get("average_rating", 0), 
+                    source_prefs.items(),
+                    key=lambda x: x[1].get("average_rating", 0),
                     reverse=True
                 )
                 summary["top_sources"] = [[domain, data.get("average_rating")] for domain, data in top_sources[:5]]
@@ -461,7 +471,7 @@ Provide structured analysis focusing on what the user liked/disliked."""
                 top_keywords = sorted(keyword_weights.items(), key=lambda x: x[1], reverse=True)
                 summary["top_keywords"] = top_keywords[:10]
 
-            # Top topics  
+            # Top topics
             topic_prefs = preferences.get("topic_preferences", {})
             if topic_prefs:
                 top_topics = sorted(topic_prefs.items(), key=lambda x: x[1], reverse=True)
