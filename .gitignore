@@ -30,12 +30,12 @@ share/python-wheels/
 MANIFEST
 
 # PyInstaller
-*.manifest
+*.manifes
 *.spec
 
 # Installer logs
-pip-log.txt
-pip-delete-this-directory.txt
+pip-log.tx
+pip-delete-this-directory.tx
 
 # Unit test / coverage reports
 htmlcov/
@@ -54,7 +54,7 @@ cover/
 
 # Translations
 *.mo
-*.pot
+*.po
 
 # Django stuff:
 *.log
@@ -116,11 +116,11 @@ env.bak/
 venv.bak/
 
 # Spyder project settings
-.spyderproject
-.spyproject
+.spyderprojec
+.spyprojec
 
 # Rope project settings
-.ropeproject
+.ropeprojec
 
 # mkdocs documentation
 /site
@@ -149,8 +149,8 @@ cython_debug/
 .vscode/
 *.code-workspace
 
-# Sublime Text
-*.sublime-project
+# Sublime Tex
+*.sublime-projec
 *.sublime-workspace
 
 # Vim
@@ -164,7 +164,7 @@ cython_debug/
 /.emacs.desktop
 /.emacs.desktop.lock
 *.elc
-auto-save-list
+auto-save-lis
 tramp
 .\#*
 
@@ -180,7 +180,7 @@ Icon
 .TemporaryItems
 .Trashes
 .VolumeIcon.icns
-.com.apple.timemachine.donotpresent
+.com.apple.timemachine.donotpresen
 .AppleDB
 .AppleDesktop
 Network Trash Folder
@@ -277,8 +277,8 @@ Cargo.lock
 *.dll
 *.so
 *.dylib
-*.test
-*.out
+*.tes
+*.ou
 go.work
 
 # Database files

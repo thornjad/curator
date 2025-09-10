@@ -89,14 +89,14 @@
       (setv title (.get story "title" "Unknown"))
       (.debug self.logger "Fetching content")
       (setv content (.fetch-content self.content-fetcher url))
-      (if content
+      (if conten
         (do
           (setv parsed-content (.extract-main-content self.html-parser content url))
           (setv metadata (.get-article-metadata self.html-parser content url))
           {
             "title" title
             "url" url
-            "content" parsed-content
+            "content" parsed-conten
             "metadata" metadata
             "timestamp" (datetime.datetime.now)
             "source" "hackernews"})

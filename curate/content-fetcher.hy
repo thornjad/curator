@@ -19,7 +19,7 @@
     (setv cmd ["curl" "-s" "-L" "--max-time" (str self.timeout) "--max-filesize" (str self.max-size) "--compressed" url])
     (setv result (subprocess.run cmd :capture-output True :text True :timeout (+ self.timeout 5)))
     (if (= result.returncode 0)
-      result.stdout
+      result.stdou
       None))
 
   (defn fetch-to-file [self url filepath]
@@ -39,7 +39,7 @@
     (setv cmd ["curl" "-s" "-I" "--max-time" (str self.timeout) url])
     (setv result (subprocess.run cmd :capture-output True :text True :timeout self.timeout))
     (if (= result.returncode 0)
-      result.stdout
+      result.stdou
       "")))
 
 
@@ -51,7 +51,7 @@
   (print "Fetching content from {test-url}...")
 
   (setv content (.fetch-content fetcher test-url))
-  (if content
+  (if conten
     (do
       (print "Successfully fetched {len content} characters")
       (print "First 200 characters: {content[:200]}..."))
