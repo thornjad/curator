@@ -2,107 +2,45 @@
 
 (import subprocess)
 (import tempfile)
-(import [typing [Optional Dict]])
-(import [urllib.parse [urlparse]])
+(import typing)
+(import urllib.parse)
 
 
 (defclass ContentFetcher []
   "Fetches article content using curl"
 
-  (defn __init__ [self timeout 30 max-size (* 1024 1024)]
-    (setv self.timeout timeout)
-    (setv self.max-size max-size))
+  (defn __init__ [self]
+    (setv self.timeout 30)
+    (setv self.max-size (* 1024 1024)))
 
   (defn fetch-content [self url]
-    (try
-      (setv parsed (urlparse url))
-      (setv domain parsed.netloc)
-
-      (setv cmd ["curl"
-                 "-s"  ;; Silent mode
-                 "-L"  ;; Follow redirects
-                 "--max-time" (str self.timeout)
-                 "--max-filesize" (str self.max-size)
-                 "--user-agent" f"Curator RSS System/1.0 (Domain: {domain})"
-                 "--compressed"  ;; Accept compressed conten
-                 url])
-
-      (setv result (subprocess.run cmd
-                                  :capture-output True
-                                  :text True
-                                  :timeout (+ self.timeout 5)))  ;; Add buffer for subprocess timeou
-
-      (if (= result.returncode 0)
-        result.stdou
-        (do
-          (print f"curl failed for {url}: {result.stderr}")
-          None)))
-
-      (except [subprocess.TimeoutExpired]
-        (print f"Timeout fetching {url}")
-        None)
-      (except [Exception [e]]
-        (print f"Error fetching {url}: {e}")
-        None)))
+    (setv parsed (urllib.parse.urlparse url))
+    (setv domain parsed.netloc)
+    (setv cmd ["curl" "-s" "-L" "--max-time" (str self.timeout) "--max-filesize" (str self.max-size) "--compressed" url])
+    (setv result (subprocess.run cmd :capture-output True :text True :timeout (+ self.timeout 5)))
+    (if (= result.returncode 0)
+      result.stdout
+      None))
 
   (defn fetch-to-file [self url filepath]
-    (try
-      (setv parsed (urlparse url))
-      (setv domain parsed.netloc)
-
-      (setv cmd ["curl"
-                 "-s"
-                 "-L"
-                 "--max-time" (str self.timeout)
-                 "--max-filesize" (str self.max-size)
-                 "--user-agent" f"Curator RSS System/1.0 (Domain: {domain})"
-                 "--compressed"
-                 "-o" filepath  ;; Output to file
-                 url])
-
-      (setv result (subprocess.run cmd
-                                  :capture-output True
-                                  :text True
-                                  :timeout (+ self.timeout 5)))
-
-      (= result.returncode 0)
-
-      (except [Exception [e]]
-        (print f"Error fetching {url} to file: {e}")
-        False)))
+    (setv parsed (urllib.parse.urlparse url))
+    (setv domain parsed.netloc)
+    (setv cmd ["curl" "-s" "-L" "--max-time" (str self.timeout) "--max-filesize" (str self.max-size) "--compressed" url])
+    (setv result (subprocess.run cmd :capture-output True :text True :timeout (+ self.timeout 5)))
+    (if (= result.returncode 0)
+      (do
+        (with [f (open filepath "w")]
+          (.write f result.stdout))
+        True)
+      False))
 
   (defn get-content-info [self url]
     "Get content information (headers, content-type, etc.) without fetching full content"
-    (try
-      (setv parsed (urlparse url))
-      (setv domain parsed.netloc)
-
-      (setv cmd ["curl"
-                 "-s"
-                 "-I"  ;; Head only
-                 "-L"
-                 "--max-time" (str self.timeout)
-                 "--user-agent" f"Curator RSS System/1.0 (Domain: {domain})"
-                 url])
-
-      (setv result (subprocess.run cmd
-                                  :capture-output True
-                                  :text True
-                                  :timeout (+ self.timeout 5)))
-
-      (if (= result.returncode 0)
-        (do
-          (setv headers {})
-          (for [line (.split result.stdout "\n")]
-            (when (in ":" line)
-              (setv (, key value) (.split line ":" 1))
-              (setv (get headers (.strip (.lower key))) (.strip value))))
-          headers)
-        {}))
-
-      (except [Exception [e]]
-        (print f"Error getting content info for {url}: {e}")
-        {}))))
+    (setv cmd ["curl" "-s" "-I" "--max-time" (str self.timeout) url])
+    (setv result (subprocess.run cmd :capture-output True :text True :timeout self.timeout))
+    (if (= result.returncode 0)
+      result.stdout
+      "")))
 
 
 (defn main []
@@ -110,13 +48,13 @@
   (setv fetcher (ContentFetcher))
 
   (setv test-url "https://httpbin.org/html")
-  (print f"Fetching content from {test-url}...")
+  (print "Fetching content from {test-url}...")
 
   (setv content (.fetch-content fetcher test-url))
-  (if conten
+  (if content
     (do
-      (print f"Successfully fetched {len content} characters")
-      (print f"First 200 characters: {content[:200]}..."))
+      (print "Successfully fetched {len content} characters")
+      (print "First 200 characters: {content[:200]}..."))
     (print "Failed to fetch content")))
 
 

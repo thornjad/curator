@@ -1,9 +1,9 @@
 ;; HTML parsing and content stripping module
 
-(import [bs4 [BeautifulSoup Comment]])
+(import bs4)
 (import re)
-(import [typing [Optional Dict List]])
-(import [urllib.parse [urlparse]])
+(import typing)
+(import urllib.parse)
 
 
 (defclass HTMLParser []
@@ -25,12 +25,12 @@
     (setv self.nav-patterns [r"nav" r"menu" r"header" r"footer" r"breadcrumb"
                              r"pagination" r"toolbar" r"controls"]))
 
-  (defn clean-html [self html-content url ""]
+  (defn clean-html [self html-content]
     (try
-      (setv soup (BeautifulSoup html-content "html.parser"))
+      (setv soup (bs4.BeautifulSoup html-content "html.parser"))
 
       ;; Remove comments
-      (for [comment (.find-all soup :string (fn [text] (isinstance text Comment)))]
+      (for [comment (.find-all soup :string (fn [text] (isinstance text bs4.Comment)))]
         (.extract comment))
 
       ;; Remove unwanted tags
@@ -52,12 +52,12 @@
       (str soup)
 
       (except [Exception [e]]
-        (print f"Error cleaning HTML: {e}")
+        (print "Error cleaning HTML")
         html-content)))
 
-  (defn extract-main-content [self html-content url ""]
+  (defn extract-main-content [self html-content]
     (try
-      (setv soup (BeautifulSoup html-content "html.parser"))
+      (setv soup (bs4.BeautifulSoup html-content "html.parser"))
 
       ;; Try to find main content using common selectors
       (setv content-selectors ["article"
@@ -88,16 +88,16 @@
       (when (not main-content)
         (setv main-content (or (.find soup "body") soup)))
 
-      ;; Extract text conten
+      ;; Extract text content
       (setv text-content (self._extract-text-content main-content))
 
-      ;; Clean up the tex
+      ;; Clean up the text
       (setv text-content (self._clean-text-content text-content))
 
-      text-conten
+      text-content
 
       (except [Exception [e]]
-        (print f"Error extracting main content: {e}")
+        (print "Error extracting main content")
         "")))
 
   (defn _remove-elements-by-patterns [self soup patterns]
@@ -163,16 +163,16 @@
 
     (.strip text))
 
-  (defn get-article-metadata [self html-content url ""]
+  (defn get-article-metadata [self html-content]
     (try
-      (setv soup (BeautifulSoup html-content "html.parser"))
+      (setv soup (bs4.BeautifulSoup html-content "html.parser"))
       (setv metadata {})
 
       ;; Extract title
       (setv title-selectors ["title" "h1" "[property=\"og:title\"]" "[name=\"twitter:title\"]"])
       (for [selector title-selectors]
         (setv element (.select-one soup selector))
-        (when elemen
+        (when element
           (setv (get metadata "title") (or (.get-text element :strip True) (.get element "content" "")))
           (break)))
 
@@ -183,7 +183,7 @@
                             "meta[name=\"description\"]"])
       (for [selector desc-selectors]
         (setv element (.select-one soup selector))
-        (when elemen
+        (when element
           (setv (get metadata "description") (.get element "content" ""))
           (break)))
 
@@ -195,7 +195,7 @@
                               ".byline"])
       (for [selector author-selectors]
         (setv element (.select-one soup selector))
-        (when elemen
+        (when element
           (setv (get metadata "author") (or (.get-text element :strip True) (.get element "content" "")))
           (break)))
 
@@ -208,15 +208,15 @@
                             ".published"])
       (for [selector date-selectors]
         (setv element (.select-one soup selector))
-        (when elemen
+        (when element
           (setv (get metadata "publish_date") (or (.get element "datetime") (.get element "content") (.get-text element :strip True)))
           (break)))
 
       metadata
 
       (except [Exception [e]]
-        (print f"Error extracting metadata: {e}")
-        {}))))
+        (print "Error extracting metadata")
+        {})))
 
 
 (defn main []
@@ -245,14 +245,14 @@
   (print "Testing HTML parser...")
 
   (setv cleaned (.clean-html parser test-html))
-  (print f"Cleaned HTML length: {len cleaned}")
+  (print "Cleaned HTML length: {len cleaned}")
 
   (setv content (.extract-main-content parser cleaned))
-  (print f"Extracted content: {content}")
+  (print "Extracted content: {content}")
 
   (setv metadata (.get-article-metadata parser test-html))
-  (print f"Metadata: {metadata}"))
+  (print "Metadata: {metadata}"))
 
 
 (when (= __name__ "__main__")
-  (main))
+  (main)))
