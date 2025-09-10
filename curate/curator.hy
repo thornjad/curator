@@ -1,24 +1,24 @@
 ;; Main curator integration module
 
 (import os)
-(import [typing [Dict List Optional Any]])
-(import [datetime [datetime]])
+(import typing)
+(import datetime)
 
-(import [hn-api [HackerNewsAPI]])
-(import [content-fetcher [ContentFetcher]])
-(import [html-parser [HTMLParser]])
-(import [summarizer [Summarizer]])
-(import [embeddings [EmbeddingGenerator]])
-(import [storage [EDNStorage]])
-(import [preferences [PreferenceLearner]])
-(import [rating-ui [RatingInterface]])
-(import [logger [setup-logging ErrorHandler ProgressTracker]])
+(import hn-api)
+(import content-fetcher)
+(import html-parser)
+(import summarizer)
+(import embeddings)
+(import storage)
+(import preferences)
+(import rating-ui)
+(import logger)
 
 
 (defclass Curator []
   "Main curator class that orchestrates the entire workflow"
 
-  (defn __init__ [self config-file "config.edn"]
+  (defn __init__ [self &optional [config-file "config.edn"]]
     (setv self.config-file config-file)
 
     (setv self.logger (setup-logging :log-level "INFO"))
@@ -35,13 +35,13 @@
       (if (os.path.exists self.config-file)
         (do
           ;; Using defaults since EDN parsing is complex
-          (.info self.logger f"Config file {self.config-file} found, using defaults")
+          (.info self.logger (+ "Config file " self.config-file " found, using defaults"))
           (self._get-default-config))
         (do
-          (.warning self.logger f"Config file {self.config-file} not found, using defaults")
+          (.warning self.logger "Config file  (+ " " self.config-file) not found, using defaults")
           (self._get-default-config)))
       (except [Exception [e]]
-        (.error self.logger f"Error loading config: {e}")
+        (.error self.logger "Error loading config:  (+ " " e)")
         (self._get-default-config))))
 
   (defn _get-default-config [self]
@@ -79,23 +79,23 @@
         (.handle-config-error self.error-handler e "component initialization")
         (raise))))
 
-  (defn fetch-articles [self limit None]
+  (defn fetch-articles [self &optional [limit None]]
     (try
       (setv limit (or limit (.get self.config "batch_size" 10)))
 
       (.start-operation self.progress-tracker "fetch_articles")
-      (.info self.logger f"Fetching {limit} articles from Hacker News...")
+      (.info self.logger (+ "Fetching " (str limit) " articles from Hacker News..."))
 
       (setv stories (.get-top-stories self.hn-api limit))
-      (.info self.logger f"Fetched {len stories} stories from Hacker News")
+      (.info self.logger (+ "Fetched " (str (len stories)) " stories from Hacker News"))
 
       (setv articles [])
-      (for [(, i story) (enumerate stories)]
+      (for [[i story] (enumerate stories)]
         (.update-operation self.progress-tracker
                            "fetch_articles"
                            (+ i 1)
                            (len stories)
-                           f"Processing {(.get story 'title' 'Unknown')[:50]}...")
+                           (+ "Processing " (.get story 'title' 'Unknown') "..."))
 
         (setv article-data (self._process-story story))
         (when article-data
@@ -104,7 +104,7 @@
       (.complete-operation self.progress-tracker
                           "fetch_articles"
                           True
-                          f"Successfully processed {len articles} articles")
+                          "Successfully processed  (+ " " len articles) articles")
 
       articles
 
@@ -121,12 +121,12 @@
       (if (or (not url) (not title))
         None
         (do
-          (.debug self.logger f"Fetching content for: {title}")
+          (.debug self.logger "Fetching content for:  (+ " " title)")
           (setv raw-content (.fetch-content self.content-fetcher url))
 
           (if (not raw-content)
             (do
-              (.warning self.logger f"Failed to fetch content for: {url}")
+              (.warning self.logger "Failed to fetch content for:  (+ " " url)")
               None)
             (do
               (setv cleaned-html (.clean-html self.html-parser raw-content url))
@@ -181,7 +181,7 @@
                            "score_and_filter"
                            (+ i 1)
                            (len articles)
-                           f"Scoring {(.get article 'title' 'Unknown')[:50]}...")
+                           "Scoring  (+ " " (.get article 'title' 'Unknown')[:50])...")
 
         (setv score (.score-article self.preference-learner article))
         (setv (get article "preference_score") score)
@@ -196,7 +196,7 @@
       (.complete-operation self.progress-tracker
                            "score_and_filter"
                            True
-                           f"Filtered to {len scored-articles} articles")
+                           "Filtered to  (+ " " len scored-articles) articles")
 
       scored-articles
 
@@ -212,7 +212,7 @@
 
   (defn run-rating-session [self articles]
     (try
-      (.info self.logger f"Starting rating session with {len articles} articles")
+      (.info self.logger "Starting rating session with  (+ " " len articles) articles")
       (.run-rating-session self.rating-interface articles)
 
       (except [Exception [e]]
@@ -238,7 +238,7 @@
 
       (except [Exception [e]]
         (.handle-ai-error self.error-handler e "full workflow")
-        (.error self.logger f"Workflow failed: {e}"))))
+        (.error self.logger "Workflow failed:  (+ " " e)"))))
 
   (defn _extract-domain [self url]
     (try
@@ -254,13 +254,13 @@
       (setv articles (.load-articles self.storage))
       (setv embeddings (.load-embeddings self.storage))
 
-      (setv status {"total_articles" (len articles)
-                     "total_ratings" (len (.get preferences "ratings" {}))
-                     "total_embeddings" (len embeddings)
-                     "config_loaded" (bool self.config)
-                     "api_key_configured" (bool (.get self.config "openai_api_key"))
-                     "preference_summary" (.get-preference-summary self.preference-learner)
-                     "operation_summary" (.get-operation-summary self.progress-tracker)})
+      (setv status  (+ "total_articles: " (str (len articles)) " "
+                     "total_ratings: " (str (len (.get preferences "ratings" {}))) " "
+                     "total_embeddings: " (str (len embeddings)) " "
+                     "config_loaded: " (str (bool self.config)) " "
+                     "api_key_configured: " (str (bool (.get self.config "openai_api_key"))) " "
+                     "preference_summary: " (.get-preference-summary self.preference-learner) " "
+                     "operation_summary: " (.get-operation-summary self.progress-tracker)))
 
       status
 
@@ -276,22 +276,22 @@
   (setv curator (Curator))
 
   (setv status (.get-system-status curator))
-  (print f"System status: {status}")
+  (print "System status:  (+ " " status)")
 
   (print "Fetching 3 articles for testing...")
   (setv articles (.fetch-articles curator 3))
-  (print f"Fetched {len articles} articles")
+  (print "Fetched  (+ " " len articles) articles")
 
   (when articles
     (setv scored-articles (.score-and-filter-articles curator articles))
-    (print f"Scored and filtered to {len scored-articles} articles")
+    (print "Scored and filtered to  (+ " " len scored-articles) articles")
 
     (when scored-articles
       (setv first-article (get scored-articles 0))
-      (print f"\nFirst article:")
-      (print f"  Title: {(.get first-article 'title' 'No title')}")
-      (print f"  Score: {(.get first-article 'preference_score' 0):.2f}")
-      (print f"  URL: {(.get first-article 'url' 'No URL')}"))))
+      (print "\nFirst article:")
+      (print "  Title:  (+ " " (.get first-article 'title' 'No title'))")
+      (print "  Score:  (+ " " (.get first-article 'preference_score' 0):.2f)")
+      (print "  URL:  (+ " " (.get first-article 'url' 'No URL'))"))))
 
   (print "Curator integration test completed"))
 

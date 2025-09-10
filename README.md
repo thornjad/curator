@@ -25,10 +25,10 @@ Copy `config.edn.example` to `config.edn` and customize:
 
 ```bash
 # General usage
-python curate.hy
+hy curate.hy
 
 # Use Cursor print mode instead of OpenAI
-python curate.hy --cursor
+hy curate.hy --cursor
 ```
 
 ## Options

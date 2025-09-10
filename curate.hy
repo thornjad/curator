@@ -1,14 +1,11 @@
-#!/usr/bin/env hy
-
 ;; Curator: Intelligent RSS Curation System
 ;; Main entry point and CLI
 
 (import sys)
 (import argparse)
 
-
-(import [curate.curator [Curator]])
-(import [curate.logger [setup-logging]])
+(import curate.curator)
+(import curate.logger)
 
 (defn main []
   "Main entry point for the curator system"
@@ -45,7 +42,7 @@
 
 
   (try
-    (setv curator (Curator :config-file args.config))
+    (setv curator (curate.curator.Curator :config-file args.config))
 
 
     (when args.summarization-method
