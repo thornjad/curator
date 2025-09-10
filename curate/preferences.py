@@ -13,13 +13,15 @@ from .storage import EDNStorage
 class PreferenceLearner:
     """Learns and manages user preferences from ratings and feedback"""
 
-    def __init__(self, api_key: str = "", storage: EDNStorage = None):
-        self.api_key = api_key
-        self.storage = storage
+    def __init__(self, config=None, api_key: str = "", storage: EDNStorage = None):
+        self.config = config or {}
+        self.api_key = api_key or self.config.get("openai_api_key", "")
+        self.storage = storage or EDNStorage()
         self.client = None
+        self.preferences = {}
 
-        if api_key:
-            self.client = openai.OpenAI(api_key=api_key)
+        if self.api_key:
+            self.client = openai.OpenAI(api_key=self.api_key)
 
     def process_rating(self, url: str, rating: int, feedback: str = "") -> bool:
         try:
@@ -228,6 +230,9 @@ Provide structured analysis focusing on what the user liked/disliked."""
                 topic_prefs[topic] = weight_adjustment
 
         preferences["topic_preferences"] = topic_prefs
+
+    def calculate_preference_score(self, article_data: dict) -> float:
+        return self.score_article(article_data)
 
     def score_article(self, article_data: dict) -> float:
         try:

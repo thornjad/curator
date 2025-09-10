@@ -55,7 +55,7 @@ class HTMLParser:
             print("Error cleaning HTML")
             return html_content
 
-    def extract_main_content(self, html_content):
+    def extract_main_content(self, html_content, url=None):
         try:
             soup = bs4.BeautifulSoup(html_content, "html.parser")
 
@@ -163,7 +163,7 @@ class HTMLParser:
 
         return text.strip()
 
-    def get_article_metadata(self, html_content):
+    def get_article_metadata(self, html_content, url=None):
         try:
             soup = bs4.BeautifulSoup(html_content, "html.parser")
             metadata = {}
@@ -200,25 +200,88 @@ class HTMLParser:
                     break
 
             # Extract publish date
-            date_selectors = ["[property=\"article:published_time\"]",
-                            "[name=\"date\"]",
-                            "[name=\"pubdate\"]",
-                            "time[datetime]",
-                            ".date",
-                            ".published"]
+            date_selectors = [
+                "[property=\"article:published_time\"]",
+                "[property=\"article:published\"]", 
+                "[name=\"article:published_time\"]",
+                "[name=\"date\"]",
+                "[name=\"pubdate\"]",
+                "[name=\"publish_date\"]",
+                "[name=\"publication_date\"]",
+                "time[datetime]",
+                "time[pubdate]",
+                ".date",
+                ".published",
+                ".publish-date",
+                ".publication-date",
+                ".post-date",
+                ".entry-date",
+                ".article-date",
+                ".byline time",
+                ".meta time",
+                "[class*=\"date\"]",
+                "[class*=\"published\"]"
+            ]
             for selector in date_selectors:
-                element = soup.select_one(selector)
-                if element:
-                    metadata["publish_date"] = (element.get("datetime") or 
-                                              element.get("content") or 
-                                              element.get_text(strip=True))
+                elements = soup.select(selector)
+                for element in elements:
+                    date_value = (element.get("datetime") or 
+                                element.get("content") or 
+                                element.get_text(strip=True))
+                    if date_value and date_value.strip():
+                        metadata["publish_date"] = date_value.strip()
+                        break
+                if "publish_date" in metadata:
                     break
+            
+            # Fallback: look for date patterns in visible text
+            if "publish_date" not in metadata:
+                date_pattern = self._extract_date_from_text(soup)
+                if date_pattern:
+                    metadata["publish_date"] = date_pattern
 
             return metadata
 
         except Exception as e:
             print("Error extracting metadata")
             return {}
+
+    def _extract_date_from_text(self, soup):
+        """Extract date patterns from visible text content"""
+        import re
+        
+        # Common date patterns
+        date_patterns = [
+            r'(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+\d{4}',
+            r'\d{1,2}\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4}',
+            r'\d{4}-\d{2}-\d{2}',
+            r'\d{2}/\d{2}/\d{4}',
+            r'\d{1,2}/\d{1,2}/\d{4}'
+        ]
+        
+        # Look in common areas first (header, byline, meta info)
+        priority_selectors = [
+            '.byline', '.meta', '.post-meta', '.article-meta',
+            '.date', '.published', 'header', '.entry-header'
+        ]
+        
+        for selector in priority_selectors:
+            elements = soup.select(selector)
+            for element in elements:
+                text = element.get_text()
+                for pattern in date_patterns:
+                    match = re.search(pattern, text, re.IGNORECASE)
+                    if match:
+                        return match.group(0)
+        
+        # If not found in priority areas, search entire visible text
+        full_text = soup.get_text()
+        for pattern in date_patterns:
+            match = re.search(pattern, full_text, re.IGNORECASE)
+            if match:
+                return match.group(0)
+        
+        return None
 
 
 def main():

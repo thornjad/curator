@@ -1,11 +1,11 @@
 # Curator
 
-Curator is an RSS curation system built with Hy (Lisp for Python). Fetches articles, uses AI to summarize them, and filters based on your preferences.
+RSS curation system built with Python. Fetches articles, uses AI to summarize them, and filters based on your preferences.
 
 ## Install
 
 ```bash
-pip install -r requirements.tx
+pip install -r requirements.txt
 ```
 
 ## Configure
@@ -25,10 +25,10 @@ Copy `config.edn.example` to `config.edn` and customize:
 
 ```bash
 # General usage
-hy curate.hy
+python curate.py
 
 # Use Cursor print mode instead of OpenAI
-hy curate.hy --cursor
+python curate.py --cursor
 ```
 
 ## Options

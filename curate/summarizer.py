@@ -10,9 +10,10 @@ import openai
 class Summarizer:
     """Handles content summarization using multiple methods"""
 
-    def __init__(self):
-        self.api_key = ""
-        self.model = "gpt-5-nano"
+    def __init__(self, config=None):
+        self.config = config or {}
+        self.api_key = self.config.get("openai_api_key", "")
+        self.model = self.config.get("summarization_method", "gpt-5-nano")
         self.client = None
 
         if self.api_key:

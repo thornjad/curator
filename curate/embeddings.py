@@ -9,11 +9,13 @@ from datetime import datetime
 class EmbeddingGenerator:
     """Generates and manages embeddings for articles"""
 
-    def __init__(self):
-        self.api_key = ""
+    def __init__(self, config=None):
+        self.config = config or {}
+        self.api_key = self.config.get("openai_api_key", "")
         self.model = "text-embedding-3-small"
         self.client = None
         self.dimensions = 1536  # text-embedding-3-small dimensions
+        self.embeddings = {}
 
         if self.api_key:
             self.client = openai.OpenAI(api_key=self.api_key)

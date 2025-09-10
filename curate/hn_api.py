@@ -17,11 +17,11 @@ class HackerNewsAPI:
         self.session = requests.Session()
         self.session.headers.update({"User-Agent": "Curator RSS System/1.0"})
 
-    def get_top_story_ids(self) -> list:
+    def get_top_story_ids(self, limit=10) -> list:
         response = self.session.get(self.TOP_STORIES_URL)
         response.raise_for_status()
         all_ids = response.json()
-        return all_ids[:10]
+        return all_ids[:limit]
 
     def get_story_details(self, story_id: int) -> dict:
         url = self.ITEM_URL.format(item_id=story_id)
@@ -29,8 +29,8 @@ class HackerNewsAPI:
         response.raise_for_status()
         return response.json()
 
-    def get_top_stories(self) -> list:
-        story_ids = self.get_top_story_ids()
+    def get_top_stories(self, limit=10) -> list:
+        story_ids = self.get_top_story_ids(limit)
         stories = []
         for story_id in story_ids:
             time.sleep(self.delay)

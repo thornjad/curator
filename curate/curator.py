@@ -87,17 +87,31 @@ class Curator:
         try:
             url = story.get("url")
             title = story.get("title", "Unknown")
+            
+            # Skip stories without URLs (like Ask HN, Show HN posts)
+            if not url:
+                self.logger.debug(f"Skipping story without URL: {title}")
+                return None
+                
             self.logger.debug("Fetching content")
             content = self.content_fetcher.fetch_content(url)
             if content:
                 parsed_content = self.html_parser.extract_main_content(content, url)
                 metadata = self.html_parser.get_article_metadata(content, url)
+                
+                # Extract source domain from URL
+                from urllib.parse import urlparse
+                parsed_url = urlparse(url)
+                source_domain = parsed_url.netloc
+                
                 return {
                     "title": title,
                     "url": url,
                     "content": parsed_content,
                     "metadata": metadata,
-                    "timestamp": datetime.datetime.now(),
+                    "source_domain": source_domain,
+                    "publish_date": metadata.get("publish_date", "Unknown"),
+                    "timestamp": datetime.datetime.now(datetime.timezone.utc),
                     "source": "hackernews"
                 }
             else:
@@ -129,8 +143,8 @@ class Curator:
         try:
             self.progress_tracker.start_operation("rating_session")
             self.logger.info("Starting rating session")
-            rating_interface = rating_ui.RatingInterface(articles=articles, preference_learner=self.preference_learner)
-            ratings = rating_interface.run_rating_session()
+            rating_interface = rating_ui.RatingInterface(storage=self.storage, preference_learner=self.preference_learner)
+            ratings = rating_interface.run_rating_session(articles)
             self.progress_tracker.complete_operation("rating_session")
             self.logger.info("Completed rating session")
             return ratings

@@ -85,6 +85,9 @@ class ErrorHandler:
     def handle_ai_error(self, error, operation=""):
         self.logger.error(f"AI error during {operation}", exception=error)
 
+    def handle_operation_error(self, error, operation=""):
+        self.logger.error(f"Operation error during {operation}", exception=error)
+
     def log_system_info(self, info):
         self.logger.info(f"System info: {info}")
 
