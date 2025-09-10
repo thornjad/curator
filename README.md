@@ -10,19 +10,22 @@ pip install -r requirements.txt
 
 ## Configure
 
-Copy `config.edn.example` to `config.edn` and edit:
-- Add your OpenAI API key
-- Set preferred sources and keywords
-- Choose summarization method
+Copy `config.edn.example` to `config.edn` and customize:
+
+- `openai-api-key`: Your OpenAI API key (required for AI summarization)
+- `summarization-method`: "gpt-5-nano" or "cursor-print-mode"
+- `preferred-sources`: Domains to prioritize (e.g., ["github.com", "stackoverflow.com"])
+- `blacklisted-sources`: Domains to ignore
+- `topic-preferences`: Topics you're interested in
+- `keyword-weights`: Boost specific keywords (higher = more relevant)
+- `batch-size`: Articles to process at once
+- `confidence-threshold`: Minimum relevance score (0-10)
 
 ## Use
 
 ```bash
-# Basic usage
+# General usage
 python curate.hy
-
-# Process more articles with debug logging
-python curate.hy --limit 20 --log-level DEBUG
 
 # Use Cursor print mode instead of OpenAI
 python curate.hy --cursor
