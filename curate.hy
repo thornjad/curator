@@ -1,3 +1,5 @@
+#!/usr/bin/env hy
+
 ;; Curator: Intelligent RSS Curation System
 ;; Main entry point and CLI
 
