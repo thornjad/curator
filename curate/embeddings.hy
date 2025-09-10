@@ -9,14 +9,14 @@
 (defclass EmbeddingGenerator []
   "Generates and manages embeddings for articles"
 
-  (defn __init__ [self api-key "" model "text-embedding-3-small"]
-    (setv self.api-key api-key)
-    (setv self.model model)
+  (defn __init__ [self]
+    (setv self.api-key "")
+    (setv self.model "text-embedding-3-small")
     (setv self.client None)
     (setv self.dimensions 1536)  ;; text-embedding-3-small dimensions
 
-    (when api-key
-      (setv self.client (OpenAI :api-key api-key))))
+    (when self.api-key
+      (setv self.client (openai.OpenAI :api-key self.api-key))))
 
   (defn generate-embedding [self text]
     (if (not self.client)

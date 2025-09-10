@@ -4,14 +4,14 @@
 (import typing)
 (import datetime)
 
-(import hn-api)
-(import content-fetcher)
-(import html-parser)
+(import hn_api)
+(import content_fetcher)
+(import html_parser)
 (import summarizer)
 (import embeddings)
 (import storage)
 (import preferences)
-(import rating-ui)
+(import rating_ui)
 (import logger)
 
 
@@ -52,9 +52,9 @@
 
   (defn _initialize-components [self]
     (try
-      (setv self.hn-api (hn-api.HackerNewsAPI))
-      (setv self.content-fetcher (content-fetcher.ContentFetcher))
-      (setv self.html-parser (html-parser.HTMLParser))
+      (setv self.hn-api (hn_api.HackerNewsAPI))
+      (setv self.content-fetcher (content_fetcher.ContentFetcher))
+      (setv self.html-parser (html_parser.HTMLParser))
       (setv self.summarizer (summarizer.Summarizer :config self.config))
       (setv self.embedding-generator (embeddings.EmbeddingGenerator :config self.config))
       (setv self.storage (storage.EDNStorage))
@@ -129,7 +129,7 @@
     (try
       (.start-operation self.progress-tracker "rating_session")
       (.info self.logger "Starting rating session")
-      (setv rating-ui (rating-ui.RatingInterface :articles articles :preference-learner self.preference-learner))
+      (setv rating-ui (rating_ui.RatingInterface :articles articles :preference-learner self.preference-learner))
       (setv ratings (.run-rating-session rating-ui))
       (.complete-operation self.progress-tracker "rating_session")
       (.info self.logger "Completed rating session")
