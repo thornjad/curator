@@ -5,7 +5,7 @@ Curator is an RSS curation system built with Hy (Lisp for Python). Fetches artic
 ## Install
 
 ```bash
-pip install -r requirements.tx
+pip install -r requirements.txt
 ```
 
 ## Configure

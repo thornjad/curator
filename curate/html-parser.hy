@@ -9,9 +9,10 @@
 (defclass HTMLParser []
   "Parses and cleans HTML content for article extraction"
 
-  (defn __init__ [self remove-ads True remove-navigation True]
-    (setv self.remove-ads remove-ads)
-    (setv self.remove-navigation remove-navigation)
+  (defn __init__ [self]
+    ;; Always remove ads and navigation - these are obvious defaults
+    (setv self.remove-ads True)
+    (setv self.remove-navigation True)
 
     ;; Tags to remove completely
     (setv self.remove-tags ["script" "style" "noscript" "iframe" "object" "embed"
