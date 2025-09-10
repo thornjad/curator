@@ -3,7 +3,6 @@
 (import numpy :as np)
 (import [typing [List Optional Dict Tuple]])
 (import [openai [OpenAI]])
-(import json)
 (import [datetime [datetime]])
 
 
@@ -26,7 +25,7 @@
         None)
       (try
         ;; Truncate text if too long (max ~8000 tokens for text-embedding-3-small)
-        (when (> (len text) 32000)  ;; Rough character limit
+        (when (> (len text) 32000)  ;; Rough character limi
           (setv text (cut text 32000)))
 
         (setv response (.create self.client.embeddings
@@ -47,7 +46,7 @@
     (if (.get article-data "summary")
       (setv text-to-embed (.get article-data "summary"))
       (if (.get article-data "content")
-        ;; Use title + first part of content
+        ;; Use title + first part of conten
         (setv title (.get article-data "title" ""))
         (setv content (cut (.get article-data "content") 2000))  ;; Limit content length
         (setv text-to-embed f"{title}\n\n{content}")

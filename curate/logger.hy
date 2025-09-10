@@ -5,7 +5,6 @@
 (import traceback)
 (import [typing [Optional Dict Any]])
 (import [datetime [datetime]])
-(import os)
 
 
 (defclass CuratorLogger []

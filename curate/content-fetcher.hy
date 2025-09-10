@@ -2,7 +2,6 @@
 
 (import subprocess)
 (import tempfile)
-(import os)
 (import [typing [Optional Dict]])
 (import [urllib.parse [urlparse]])
 
@@ -25,16 +24,16 @@
                  "--max-time" (str self.timeout)
                  "--max-filesize" (str self.max-size)
                  "--user-agent" f"Curator RSS System/1.0 (Domain: {domain})"
-                 "--compressed"  ;; Accept compressed content
+                 "--compressed"  ;; Accept compressed conten
                  url])
 
       (setv result (subprocess.run cmd
                                   :capture-output True
                                   :text True
-                                  :timeout (+ self.timeout 5)))  ;; Add buffer for subprocess timeout
+                                  :timeout (+ self.timeout 5)))  ;; Add buffer for subprocess timeou
 
       (if (= result.returncode 0)
-        result.stdout
+        result.stdou
         (do
           (print f"curl failed for {url}: {result.stderr}")
           None)))
@@ -114,7 +113,7 @@
   (print f"Fetching content from {test-url}...")
 
   (setv content (.fetch-content fetcher test-url))
-  (if content
+  (if conten
     (do
       (print f"Successfully fetched {len content} characters")
       (print f"First 200 characters: {content[:200]}..."))

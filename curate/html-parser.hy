@@ -87,13 +87,13 @@
       (when (not main-content)
         (setv main-content (or (.find soup "body") soup)))
 
-      ;; Extract text content
+      ;; Extract text conten
       (setv text-content (self._extract-text-content main-content))
 
-      ;; Clean up the text
+      ;; Clean up the tex
       (setv text-content (self._clean-text-content text-content))
 
-      text-content
+      text-conten
 
       (except [Exception [e]]
         (print f"Error extracting main content: {e}")
@@ -171,7 +171,7 @@
       (setv title-selectors ["title" "h1" "[property=\"og:title\"]" "[name=\"twitter:title\"]"])
       (for [selector title-selectors]
         (setv element (.select-one soup selector))
-        (when element
+        (when elemen
           (setv (get metadata "title") (or (.get-text element :strip True) (.get element "content" "")))
           (break)))
 
@@ -182,7 +182,7 @@
                             "meta[name=\"description\"]"])
       (for [selector desc-selectors]
         (setv element (.select-one soup selector))
-        (when element
+        (when elemen
           (setv (get metadata "description") (.get element "content" ""))
           (break)))
 
@@ -194,7 +194,7 @@
                               ".byline"])
       (for [selector author-selectors]
         (setv element (.select-one soup selector))
-        (when element
+        (when elemen
           (setv (get metadata "author") (or (.get-text element :strip True) (.get element "content" "")))
           (break)))
 
@@ -207,7 +207,7 @@
                             ".published"])
       (for [selector date-selectors]
         (setv element (.select-one soup selector))
-        (when element
+        (when elemen
           (setv (get metadata "publish_date") (or (.get element "datetime") (.get element "content") (.get-text element :strip True)))
           (break)))
 

@@ -46,7 +46,7 @@
         (setv prompt (.format prompt-template :content content :title title))
         (setv prompt (self._build-summarization-prompt content title)))
 
-      ;; Create temporary file with content and prompt
+      ;; Create temporary file with content and promp
       (with [f (tempfile.NamedTemporaryFile :mode "w" :suffix ".txt" :delete False)]
         (.write f f"PROMPT: {prompt}\n\n")
         (.write f f"CONTENT:\n{content}")
@@ -57,7 +57,7 @@
         (setv result (subprocess.run cmd
                                     :capture-output True
                                     :text True
-                                    :timeout 120))  ;; 2 minute timeout
+                                    :timeout 120))  ;; 2 minute timeou
 
         (if (= result.returncode 0)
           (.strip result.stdout)
@@ -135,7 +135,7 @@
 
         (setv analysis (.strip (.content (.message (get response.choices 0)))))
 
-        ;; Parse the analysis into structured format
+        ;; Parse the analysis into structured forma
         (setv sentiment-data {})
         (setv lines (.split analysis "\n"))
         (for [line lines]

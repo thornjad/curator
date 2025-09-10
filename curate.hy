@@ -4,7 +4,6 @@
 ;; Main entry point and CLI
 
 (import sys)
-(import os)
 (import argparse)
 
 
@@ -21,7 +20,7 @@
                 :prog "curate"))
 
   (.add-argument parser "--limit"
-                 :type int
+                 :type in
                  :default 10
                  :help "Maximum number of articles to process")
 

@@ -4,7 +4,7 @@
 (import json)
 (import [typing [Dict List Optional Any]])
 (import [datetime [datetime]])
-(import hy)  ;; Import Hy for EDN support
+(import hy)  ;; Import Hy for EDN suppor
 
 
 (defclass EDNStorage []
@@ -18,7 +18,7 @@
 
   (defn save-articles [self articles]
     (try
-      ;; Convert to EDN format
+      ;; Convert to EDN forma
       (setv edn-data (self._dict-to-edn articles))
 
       (with [f (open self.articles-file "w" :encoding "utf-8")]
@@ -38,7 +38,7 @@
           (with [f (open self.articles-file "r" :encoding "utf-8")]
             (setv content (.read f)))
 
-          ;; Parse EDN content
+          ;; Parse EDN conten
           (setv articles (self._edn-to-dict content))
           articles)))
 
@@ -186,7 +186,7 @@
       (self.save-articles articles)
       (self.save-embeddings embeddings)
 
-      removed-count
+      removed-coun
 
       (except [Exception [e]]
         (print f"Error cleaning up old articles: {e}")
@@ -203,7 +203,7 @@
     (try
       (json.loads edn-content)
       (except [json.JSONDecodeError]
-        ;; If JSON parsing fails, return empty dict
+        ;; If JSON parsing fails, return empty dic
         {}))))
 
 

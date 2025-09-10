@@ -44,7 +44,7 @@
           ;; Update preferences based on rating
           (self._update-preferences-from-rating rating-data article-data)
 
-          ;; If feedback provided, analyze it
+          ;; If feedback provided, analyze i
           (when (.strip feedback)
             (self._analyze-feedback rating-data article-data))
 
@@ -156,7 +156,7 @@
     (setv (get source-pref "weight") (max 0.1 (min 2.0 (/ (get source-pref "average_rating") 5.0)))))
 
   (defn _update-keyword-preferences [self preferences article-data rating]
-    ;; Extract keywords from title and content
+    ;; Extract keywords from title and conten
     (setv title (.get article-data "title" ""))
     (setv content (.get article-data "content" ""))
 

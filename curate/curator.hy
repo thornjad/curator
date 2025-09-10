@@ -1,7 +1,6 @@
 ;; Main curator integration module
 
 (import os)
-(import json)
 (import [typing [Dict List Optional Any]])
 (import [datetime [datetime]])
 
@@ -136,7 +135,7 @@
 
               (setv article-data {"url" url
                                   "title" title
-                                  "content" main-content
+                                  "content" main-conten
                                   "source_domain" (self._extract-domain url)
                                   "publish_date" (.get story "time" (.timestamp (datetime.now)))
                                   "hn_score" (.get story "score" 0)
@@ -149,7 +148,7 @@
               ;; Generate summary and topics if API key available
               (when (.get self.config "openai_api_key")
                 (setv summary (.summarize-content self.summarizer
-                                                  main-content
+                                                  main-conten
                                                   title
                                                   :method (.get self.config "summarization_method" "gpt-5-nano")))
                 (when summary
