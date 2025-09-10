@@ -3,8 +3,8 @@
 (import logging)
 (import sys)
 (import traceback)
-(import [typing [Optional Dict Any]])
-(import [datetime [datetime]])
+(import typing)
+(import datetime)
 
 
 (defclass CuratorLogger []
@@ -44,14 +44,14 @@
   (defn error [self message exception None #** kwargs]
     (if exception
       (do
-        (.error self.logger f"{message}: {str exception}" :extra kwargs)
+        (.error self.logger "{message}: {str exception}" :extra kwargs)
         (.debug self.logger (traceback.format-exc)))
       (.error self.logger message :extra kwargs)))
 
   (defn critical [self message exception None #** kwargs]
     (if exception
       (do
-        (.critical self.logger f"{message}: {str exception}" :extra kwargs)
+        (.critical self.logger "{message}: {str exception}" :extra kwargs)
         (.debug self.logger (traceback.format-exc)))
       (.critical self.logger message :extra kwargs))))
 
@@ -63,31 +63,31 @@
     (setv self.logger (or logger (CuratorLogger))))
 
   (defn handle-api-error [self error context ""]
-    (.error self.logger f"API error {context}" :exception error))
+    (.error self.logger "API error {context}" :exception error))
 
   (defn handle-content-error [self error url ""]
-    (.error self.logger f"Content processing error for {url}" :exception error))
+    (.error self.logger "Content processing error for {url}" :exception error))
 
   (defn handle-storage-error [self error operation ""]
-    (.error self.logger f"Storage error during {operation}" :exception error))
+    (.error self.logger "Storage error during {operation}" :exception error))
 
   (defn handle-user-input-error [self error input-data ""]
-    (.warning self.logger f"User input error: {input-data}" :exception error))
+    (.warning self.logger "User input error: {input-data}" :exception error))
 
   (defn handle-config-error [self error config-key ""]
-    (.error self.logger f"Configuration error for {config-key}" :exception error))
+    (.error self.logger "Configuration error for {config-key}" :exception error))
 
   (defn handle-network-error [self error url ""]
-    (.error self.logger f"Network error for {url}" :exception error))
+    (.error self.logger "Network error for {url}" :exception error))
 
   (defn handle-ai-error [self error operation ""]
-    (.error self.logger f"AI error during {operation}" :exception error))
+    (.error self.logger "AI error during {operation}" :exception error))
 
   (defn log-system-info [self info]
-    (.info self.logger f"System info: {info}"))
+    (.info self.logger "System info: {info}"))
 
   (defn log-performance-metrics [self metrics]
-    (.info self.logger f"Performance metrics: {metrics}")))
+    (.info self.logger "Performance metrics: {metrics}")))
 
 
 (defclass ProgressTracker []
@@ -102,7 +102,7 @@
     (setv self.start-time (datetime.now))
     (setv (get self.operations operation-name) {"start_time" self.start-time
                                                  "status" "running"})
-    (.info self.logger f"Started operation: {operation-name}"))
+    (.info self.logger "Started operation: {operation-name}"))
 
   (defn update-operation [self operation-name progress total message ""]
     (when (in operation-name self.operations)
@@ -112,8 +112,8 @@
       (setv (get self.operations operation-name "percentage") percentage)
 
       (if message
-        (.info self.logger f"{operation-name}: {progress}/{total} ({percentage:.1f}%) - {message}")
-        (.info self.logger f"{operation-name}: {progress}/{total} ({percentage:.1f}%)"))))
+        (.info self.logger "{operation-name}: {progress}/{total} ({percentage:.1f}%) - {message}")
+        (.info self.logger "{operation-name}: {progress}/{total} ({percentage:.1f}%)"))))
 
   (defn complete-operation [self operation-name success True message ""]
     (when (in operation-name self.operations)
@@ -126,8 +126,8 @@
 
       (setv status-msg (if success "completed" "failed"))
       (if message
-        (.info self.logger f"{operation-name} {status-msg}: {message} (took {duration:.2f}s)")
-        (.info self.logger f"{operation-name} {status-msg} (took {duration:.2f}s)"))))
+        (.info self.logger "{operation-name} {status-msg}: {message} (took {duration:.2f}s)")
+        (.info self.logger "{operation-name} {status-msg} (took {duration:.2f}s)"))))
 
   (defn get-operation-summary [self]
     (setv summary {})
@@ -180,7 +180,7 @@
 
   ;; Get operation summary
   (setv summary (.get-operation-summary progress-tracker))
-  (print f"Operation summary: {summary}")
+  (print "Operation summary: {summary}")
 
   (print "Logging system test completed"))
 

@@ -1,9 +1,9 @@
 ;; OpenAI embeddings generation module
 
 (import numpy :as np)
-(import [typing [List Optional Dict Tuple]])
-(import [openai [OpenAI]])
-(import [datetime [datetime]])
+(import typing)
+(import openai)
+(import datetime)
 
 
 (defclass EmbeddingGenerator []

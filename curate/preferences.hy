@@ -1,9 +1,9 @@
 ;; Preference learning and management module
 
 (import re)
-(import [typing [Dict List Optional Any Tuple]])
-(import [datetime [datetime]])
-(import [collections [defaultdict]])
+(import typing)
+(import datetime)
+(import collections)
 (import numpy :as np)
 (import [openai [OpenAI]])
 

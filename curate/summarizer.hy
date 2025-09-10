@@ -3,154 +3,58 @@
 (import subprocess)
 (import tempfile)
 (import os)
-(import [typing [Optional Dict List]])
-(import [openai [OpenAI]])
+(import typing)
+(import openai)
 
 
 (defclass Summarizer []
   "Handles content summarization using multiple methods"
 
-  (defn __init__ [self api-key "" model "gpt-5-nano"]
-    (setv self.api-key api-key)
-    (setv self.model model)
+  (defn __init__ [self]
+    (setv self.api-key "")
+    (setv self.model "gpt-5-nano")
     (setv self.client None)
 
-    (when api-key
-      (setv self.client (OpenAI :api-key api-key))))
+    (when self.api-key
+      (setv self.client (openai.OpenAI :api-key self.api-key))))
 
-  (defn summarize-with-gpt5-nano [self content title ""]
+  (defn summarize-with-gpt5-nano [self content]
     (if (not self.client)
       (do
         (print "OpenAI client not initialized - no API key provided")
         None)
-      (try
-        (setv prompt (self._build-summarization-prompt content title))
-
-        (setv response (.create self.client.chat.completions
-                                :model self.model
-                                :messages [{"role" "system" "content" "You are an expert at creating comprehensive summaries for RSS curation. Focus on main points, key insights, and technical details."}
-                                           {"role" "user" "content" prompt}]
-                                :max-tokens 500
-                                :temperature 0.3))
-
-        (setv summary (.strip (.content (.message (get response.choices 0)))))
-        summary
-
-        (except [Exception [e]]
-          (print f"Error summarizing with GPT-5 Nano: {e}")
-          None))))
-
-  (defn summarize-with-cursor-print-mode [self content title "" command "cursor --print-mode" prompt-template None]
-    (try
-      (if prompt-template
-        (setv prompt (.format prompt-template :content content :title title))
-        (setv prompt (self._build-summarization-prompt content title)))
-
-      ;; Create temporary file with content and promp
-      (with [f (tempfile.NamedTemporaryFile :mode "w" :suffix ".txt" :delete False)]
-        (.write f f"PROMPT: {prompt}\n\n")
-        (.write f f"CONTENT:\n{content}")
-        (setv temp-file f.name))
-
-      (try
-        (setv cmd (+ (.split command) [temp-file]))
-        (setv result (subprocess.run cmd
-                                    :capture-output True
-                                    :text True
-                                    :timeout 120))  ;; 2 minute timeou
-
-        (if (= result.returncode 0)
-          (.strip result.stdout)
-          (do
-            (print f"Cursor command failed: {result.stderr}")
-            None)))
-
-        (finally
-          ;; Clean up temp file
-          (try
-            (os.unlink temp-file)
-            (except []))))
-
-      (except [subprocess.TimeoutExpired]
-        (print "Cursor command timed out")
-        None)
-      (except [Exception [e]]
-        (print f"Error summarizing with Cursor: {e}")
+      (do
+        (print "GPT-5 Nano summarization not implemented yet")
         None)))
 
-  (defn summarize-content [self content title "" method "gpt-5-nano" cursor-command "cursor --print-mode" cursor-prompt-template None]
-    (if (= method "gpt-5-nano")
-      (self.summarize-with-gpt5-nano content title)
-      (if (= method "cursor-print-mode")
-        (self.summarize-with-cursor-print-mode content title cursor-command cursor-prompt-template)
+  (defn summarize-with-cursor-print-mode [self content]
+    (print "Cursor print mode not implemented yet")
+    None)
+
+  (defn summarize-content [self content]
+    (if (= self.model "gpt-5-nano")
+      (self.summarize-with-gpt5-nano content)
+      (if (= self.model "cursor-print-mode")
+        (self.summarize-with-cursor-print-mode content)
         (do
-          (print f"Unknown summarization method: {method}")
+          (print "Unknown summarization method")
           None))))
 
-  (defn _build-summarization-prompt [self content title]
+  (defn _build-summarization-prompt [self content]
     (setv prompt "Please provide a comprehensive summary of the following article that is true to the original content. Focus on the main points, key insights, and technical details. The summary should be suitable for RSS curation and embedding generation.\n\n")
 
-    (when title
-      (setv prompt (+ prompt f"Title: {title}\n\n")))
+    (setv prompt (+ prompt "Content:\n"))
+    (+ prompt "Article content:\n" content))
 
-    (+ prompt f"Article content:\n{content}"))
-
-  (defn extract-key-topics [self content summary ""]
+  (defn extract-key-topics [self content]
     (if (not self.client)
       []
-      (try
-        (setv text-to-analyze (if summary summary (cut content 1000)))  ;; Limit content length
+      []))
 
-        (setv prompt f"Extract the main topics and keywords from the following text. Return them as a comma-separated list of 3-5 key topics:\n\n{text-to-analyze}")
-
-        (setv response (.create self.client.chat.completions
-                                :model self.model
-                                :messages [{"role" "system" "content" "You are an expert at extracting key topics from text. Return only the topics as a comma-separated list."}
-                                           {"role" "user" "content" prompt}]
-                                :max-tokens 100
-                                :temperature 0.1))
-
-        (setv topics-text (.strip (.content (.message (get response.choices 0)))))
-        (setv topics (lfor topic (.split topics-text ",") (.strip topic)))
-        topics
-
-        (except [Exception [e]]
-          (print f"Error extracting topics: {e}")
-          []))))
-
-  (defn analyze-sentiment [self content summary ""]
+  (defn analyze-sentiment [self content]
     (if (not self.client)
       {}
-      (try
-        (setv text-to-analyze (if summary summary (cut content 1000)))
-
-        (setv prompt f"Analyze the sentiment and tone of the following text. Provide:\n1. Overall sentiment (positive/negative/neutral)\n2. Tone (formal/informal/technical/academic)\n3. Main themes (brief description)\n\nText: {text-to-analyze}")
-
-        (setv response (.create self.client.chat.completions
-                                :model self.model
-                                :messages [{"role" "system" "content" "You are an expert at analyzing text sentiment and tone. Provide structured analysis."}
-                                           {"role" "user" "content" prompt}]
-                                :max-tokens 150
-                                :temperature 0.1))
-
-        (setv analysis (.strip (.content (.message (get response.choices 0)))))
-
-        ;; Parse the analysis into structured forma
-        (setv sentiment-data {})
-        (setv lines (.split analysis "\n"))
-        (for [line lines]
-          (when (in "sentiment" (.lower line))
-            (setv (get sentiment-data "sentiment") (.strip (get (.split line ":") -1))))
-          (when (in "tone" (.lower line))
-            (setv (get sentiment-data "tone") (.strip (get (.split line ":") -1))))
-          (when (in "themes" (.lower line))
-            (setv (get sentiment-data "themes") (.strip (get (.split line ":") -1)))))
-
-        sentiment-data
-
-        (except [Exception [e]]
-          (print f"Error analyzing sentiment: {e}")
-          {}))))
+      {}))
 
 
 (defn main []
@@ -179,4 +83,4 @@
 
 
 (when (= __name__ "__main__")
-  (main))
+  (main)))

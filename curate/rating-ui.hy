@@ -2,8 +2,8 @@
 
 (import sys)
 (import time)
-(import [typing [Dict List Optional Any]])
-(import [datetime [datetime]])
+(import typing)
+(import datetime)
 
 
 (defclass RatingInterface []
@@ -16,15 +16,15 @@
 
   (defn display-article [self article-data]
     (print "\n" "=" 80)
-    (print f"Title: {(.get article-data 'title' 'No title')}")
-    (print f"URL: {(.get article-data 'url' 'No URL')}")
-    (print f"Source: {(.get article-data 'source_domain' 'Unknown')}")
-    (print f"Date: {(.get article-data 'publish_date' 'Unknown')}")
+    (print "Title: {(.get article-data 'title' 'No title')}")
+    (print "URL: {(.get article-data 'url' 'No URL')}")
+    (print "Source: {(.get article-data 'source_domain' 'Unknown')}")
+    (print "Date: {(.get article-data 'publish_date' 'Unknown')}")
 
     ;; Display summary if available
     (setv summary (.get article-data "summary" ""))
     (when summary
-      (print f"\nSummary:")
+      (print "\nSummary:")
       (print "-" 40)
       (print summary)
       (print "-" 40))
@@ -32,7 +32,7 @@
     ;; Display topics if available
     (setv topics (.get article-data "topics" []))
     (when topics
-      (print f"\nTopics: {', '.join topics}"))
+      (print "\nTopics: {', '.join topics}"))
 
     (print "=" 80))
 
@@ -106,7 +106,7 @@
 
     ;; Check if article already rated
     (when (and self.storage (.is-article-rated self.storage url))
-      (print f"\nArticle already rated. Skipping...")
+      (print "\nArticle already rated. Skipping...")
       (return True))
 
     ;; Display article
@@ -129,36 +129,36 @@
               (setv success (.process-rating self.preference-learner url rating feedback))
               (if success
                 (do
-                  (print f"\n✓ Rating saved: {rating}/10")
+                  (print "\n✓ Rating saved: {rating}/10")
                   (when feedback
-                    (print f"✓ Feedback: {feedback}")))
+                    (print "✓ Feedback: {feedback}")))
                 (print "\n✗ Failed to save rating")))
             (do
-              (print f"\nRating: {rating}/10")
+              (print "\nRating: {rating}/10")
               (when feedback
-                (print f"Feedback: {feedback}"))))
+                (print "Feedback: {feedback}"))))
 
           True))))
 
   (defn show-progress [self current total article-title ""]
     (setv progress (* (/ current total) 100))
-    (print f"\nProgress: {current}/{total} ({progress:.1f}%)")
+    (print "\nProgress: {current}/{total} ({progress:.1f}%)")
     (when article-title
-      (print f"Current: {article-title[:60]}...")))
+      (print "Current: {article-title[:60]}...")))
 
   (defn show-session-summary [self articles-processed articles-rated]
     (print "\n" "=" 60)
     (print "SESSION SUMMARY")
     (print "=" 60)
-    (print f"Articles processed: {articles-processed}")
-    (print f"Articles rated: {articles-rated}")
+    (print "Articles processed: {articles-processed}")
+    (print "Articles rated: {articles-rated}")
 
     (when self.preference-learner
       (setv summary (.get-preference-summary self.preference-learner))
-      (print f"Total ratings: {(.get summary 'total_ratings' 0)}")
-      (print f"Sources tracked: {(.get summary 'source_preferences' 0)}")
-      (print f"Keywords tracked: {(.get summary 'keyword_preferences' 0)}")
-      (print f"Topics tracked: {(.get summary 'topic_preferences' 0)}"))
+      (print "Total ratings: {(.get summary 'total_ratings' 0)}")
+      (print "Sources tracked: {(.get summary 'source_preferences' 0)}")
+      (print "Keywords tracked: {(.get summary 'keyword_preferences' 0)}")
+      (print "Topics tracked: {(.get summary 'topic_preferences' 0)}"))
 
     (print "=" 60))
 
@@ -177,21 +177,21 @@
     (when top-sources
       (print "\nTop Sources:")
       (for [(, domain avg-rating) (cut top-sources 5)]
-        (print f"  {domain}: {avg-rating:.1f}/10")))
+        (print "  {domain}: {avg-rating:.1f}/10")))
 
     ;; Top keywords
     (setv top-keywords (.get summary "top_keywords" []))
     (when top-keywords
       (print "\nTop Keywords:")
       (for [(, keyword weight) (cut top-keywords 10)]
-        (print f"  {keyword}: {weight:.2f}")))
+        (print "  {keyword}: {weight:.2f}")))
 
     ;; Top topics
     (setv top-topics (.get summary "top_topics" []))
     (when top-topics
       (print "\nTop Topics:")
       (for [(, topic weight) (cut top-topics 10)]
-        (print f"  {topic}: {weight:.2f}")))
+        (print "  {topic}: {weight:.2f}")))
 
     (print "=" 60))
 
@@ -200,7 +200,7 @@
       (print "No articles to rate.")
       (return))
 
-    (print f"\nStarting rating session with {len articles} articles...")
+    (print "\nStarting rating session with {len articles} articles...")
 
     (setv articles-processed 0)
     (setv articles-rated 0)
